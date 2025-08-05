@@ -84,6 +84,8 @@ export default function Home() {
 
   const handleLikeMessage = async (messageId: string) => {
     try {
+      console.log('Beğeni işlemi başlıyor:', { messageId, currentUserId });
+      
       const response = await fetch(`/api/messages/${messageId}/like`, {
         method: 'POST',
         headers: {
@@ -92,8 +94,12 @@ export default function Home() {
         body: JSON.stringify({ userId: currentUserId }),
       });
 
+      console.log('API Response:', response.status, response.statusText);
+
       if (response.ok) {
         const updatedMessage = await response.json();
+        console.log('Güncellenen mesaj:', updatedMessage);
+        
         setMessages(prev => 
           prev.map(msg => msg.id === messageId ? updatedMessage : msg)
         );
@@ -103,7 +109,8 @@ export default function Home() {
           setSelectedMessage(updatedMessage);
         }
       } else {
-        console.error('Beğeni güncellenemedi');
+        const errorText = await response.text();
+        console.error('Beğeni güncellenemedi:', response.status, errorText);
       }
     } catch (error) {
       console.error('Beğeni güncellenirken hata:', error);
