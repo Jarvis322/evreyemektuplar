@@ -62,6 +62,7 @@ export async function POST(request: NextRequest) {
         await put(MESSAGES_BLOB_NAME, JSON.stringify(updatedMessages), {
           access: 'public',
           contentType: 'application/json',
+          allowOverwrite: true, // Aynı dosyayı üzerine yazabilmek için
         });
       } catch (error) {
         console.error('Blob\'a kaydetme hatası:', error);
