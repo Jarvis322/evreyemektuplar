@@ -65,7 +65,7 @@ export async function POST(
     
     return NextResponse.json(updatedMessage);
   } catch (error) {
-    console.error('Beğeni güncellenirken hata:', error);
+    console.error('Beğeni güncellenirken hata oluştu:', error);
     return NextResponse.json({ error: 'Beğeni güncellenemedi' }, { status: 500 });
   }
 }
