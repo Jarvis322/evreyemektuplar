@@ -12,18 +12,7 @@ import { Heart, Users, MessageCircle } from 'lucide-react';
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
-
-  // Kullanıcı ID'si oluştur (localStorage'dan al veya yeni oluştur)
-  useEffect(() => {
-    let userId = localStorage.getItem('userId');
-    if (!userId) {
-      userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-      localStorage.setItem('userId', userId);
-    }
-    setCurrentUserId(userId);
-  }, []);
 
   // Mesajları yükle
   useEffect(() => {
@@ -82,40 +71,7 @@ export default function Home() {
     }
   };
 
-  const handleLikeMessage = async (messageId: string) => {
-    try {
-      console.log('Beğeni işlemi başlıyor:', { messageId, currentUserId });
-      
-      const response = await fetch(`/api/messages/${messageId}/like`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ userId: currentUserId }),
-      });
-
-      console.log('API Response:', response.status, response.statusText);
-
-      if (response.ok) {
-        const updatedMessage = await response.json();
-        console.log('Güncellenen mesaj:', updatedMessage);
-        
-        setMessages(prev => 
-          prev.map(msg => msg.id === messageId ? updatedMessage : msg)
-        );
-        
-        // Modal'daki mesajı da güncelle
-        if (selectedMessage && selectedMessage.id === messageId) {
-          setSelectedMessage(updatedMessage);
-        }
-      } else {
-        const errorText = await response.text();
-        console.error('Beğeni güncellenemedi:', response.status, errorText);
-      }
-    } catch (error) {
-      console.error('Beğeni güncellenirken hata:', error);
-    }
-  };
+  // Beğeni özelliği kaldırıldı
 
   const handleCardClick = (message: Message) => {
     setSelectedMessage(message);
@@ -153,11 +109,11 @@ export default function Home() {
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-blue-600">
-                {messages.reduce((total, m) => total + m.heartCount, 0)}
+                {messages.filter(m => m.imageUrl).length}
               </div>
               <div className="text-gray-600 flex items-center gap-1">
                 <Heart className="w-4 h-4" />
-                Kalp
+                Görsel
               </div>
             </div>
             <div className="text-center">
@@ -202,7 +158,6 @@ export default function Home() {
                   key={message.id}
                   message={message}
                   onClick={() => handleCardClick(message)}
-                  currentUserId={currentUserId}
                 />
               ))}
             </div>
@@ -215,8 +170,6 @@ export default function Home() {
             message={selectedMessage}
             isOpen={!!selectedMessage}
             onClose={handleCloseModal}
-            onLike={handleLikeMessage}
-            currentUserId={currentUserId}
           />
         )}
 

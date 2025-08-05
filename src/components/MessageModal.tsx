@@ -3,28 +3,15 @@
 import { Message } from '@/types/message';
 import { Heart, ExternalLink, Calendar, X } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 interface MessageModalProps {
   message: Message;
   isOpen: boolean;
   onClose: () => void;
-  onLike: (messageId: string) => void;
-  currentUserId: string;
 }
 
-export default function MessageModal({ message, isOpen, onClose, onLike, currentUserId }: MessageModalProps) {
-  const [isLiking, setIsLiking] = useState(false);
-  const isLiked = message.likedBy.includes(currentUserId);
-
-  const handleLike = async () => {
-    setIsLiking(true);
-    try {
-      await onLike(message.id);
-    } finally {
-      setIsLiking(false);
-    }
-  };
+export default function MessageModal({ message, isOpen, onClose }: MessageModalProps) {
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('tr-TR', {
@@ -130,30 +117,7 @@ export default function MessageModal({ message, isOpen, onClose, onLike, current
             </div>
           )}
 
-          {/* Like Button */}
-          <div className="flex items-center justify-center pt-4 border-t border-gray-100">
-            <button
-              onClick={handleLike}
-              disabled={isLiking}
-              className={`flex items-center gap-2 px-6 py-3 rounded-full transition-all duration-200 disabled:opacity-50 ${
-                isLiked
-                  ? 'bg-pink-100 text-pink-600 hover:bg-pink-200'
-                  : 'bg-gray-100 text-gray-600 hover:bg-pink-50 hover:text-pink-600'
-              }`}
-            >
-              <Heart 
-                className={`w-5 h-5 transition-all duration-200 ${
-                  isLiked ? 'fill-current' : ''
-                }`} 
-              />
-              <span className="font-medium">
-                {message.heartCount > 0 && (
-                  <span className="mr-1">{message.heartCount}</span>
-                )}
-                {isLiking ? 'Yükleniyor...' : (isLiked ? 'Beğendin' : 'Beğen')}
-              </span>
-            </button>
-          </div>
+          {/* Beğeni özelliği kaldırıldı */}
         </div>
       </div>
     </div>

@@ -7,11 +7,9 @@ import Image from 'next/image';
 interface MessageCardProps {
   message: Message;
   onClick: () => void;
-  currentUserId: string;
 }
 
-export default function MessageCard({ message, onClick, currentUserId }: MessageCardProps) {
-  const isLiked = message.likedBy.includes(currentUserId);
+export default function MessageCard({ message, onClick }: MessageCardProps) {
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('tr-TR', {
@@ -83,14 +81,7 @@ export default function MessageCard({ message, onClick, currentUserId }: Message
         </div>
         
         <div className="flex items-center gap-1">
-          <Heart 
-            className={`w-4 h-4 ${
-              isLiked ? 'text-pink-500 fill-current' : 'text-gray-400'
-            }`} 
-          />
-          {message.heartCount > 0 && (
-            <span className="text-xs text-gray-500">{message.heartCount}</span>
-          )}
+          <Heart className="w-4 h-4 text-pink-400" />
         </div>
       </div>
     </div>

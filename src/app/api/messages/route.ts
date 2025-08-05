@@ -38,8 +38,6 @@ export async function POST(request: NextRequest) {
       message: messageData.message,
       imageUrl: messageData.imageUrl,
       createdAt: new Date(),
-      heartCount: 0,
-      likedBy: [],
     };
 
     // Mevcut mesajları al
