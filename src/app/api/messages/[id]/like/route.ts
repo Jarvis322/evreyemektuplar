@@ -1,6 +1,8 @@
-import { kv } from '@vercel/kv';
+import { put, list } from '@vercel/blob';
 import { NextRequest, NextResponse } from 'next/server';
 import { Message } from '@/types/message';
+
+const MESSAGES_BLOB_NAME = 'messages.json';
 
 // Mesajı beğen/beğeniyi kaldır
 export async function POST(
@@ -12,7 +14,17 @@ export async function POST(
     const messageId = params.id;
 
     // Mevcut mesajları al
-    const messages = await kv.get<Message[]>('messages') || [];
+    let messages: Message[] = [];
+    try {
+      const { blobs } = await list({ prefix: MESSAGES_BLOB_NAME });
+      if (blobs.length > 0) {
+        const response = await fetch(blobs[0].url);
+        messages = await response.json();
+      }
+    } catch (error) {
+      console.error('Mesajlar alınamadı:', error);
+      return NextResponse.json({ error: 'Mesajlar alınamadı' }, { status: 500 });
+    }
     
     // Mesajı bul ve beğeni durumunu güncelle
     const updatedMessages = messages.map(msg => {
@@ -37,8 +49,11 @@ export async function POST(
       return msg;
     });
     
-    // KV'ye kaydet
-    await kv.set('messages', updatedMessages);
+    // Blob'a kaydet
+    await put(MESSAGES_BLOB_NAME, JSON.stringify(updatedMessages), {
+      access: 'public',
+      contentType: 'application/json',
+    });
     
     // Güncellenen mesajı bul ve döndür
     const updatedMessage = updatedMessages.find(msg => msg.id === messageId);
