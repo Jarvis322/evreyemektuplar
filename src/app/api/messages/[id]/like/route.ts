@@ -15,6 +15,11 @@ export async function POST(
 
     // Mevcut mesajları al
     let messages: Message[] = [];
+    
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return NextResponse.json({ error: 'Blob storage yapılandırılmamış' }, { status: 500 });
+    }
+    
     try {
       const { blobs } = await list({ prefix: MESSAGES_BLOB_NAME });
       if (blobs.length > 0) {

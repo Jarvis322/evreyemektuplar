@@ -7,21 +7,21 @@ const MESSAGES_BLOB_NAME = 'messages.json';
 // Mesajları getir
 export async function GET() {
   try {
-    // Blob listesini al
-    const { blobs } = await list({ prefix: MESSAGES_BLOB_NAME });
-    
-    if (blobs.length > 0) {
-      // İlk blob'u al (messages.json)
-      const response = await fetch(blobs[0].url);
-      const messages = await response.json();
-      return NextResponse.json(messages);
-    } else {
-      // Dosya yoksa boş array döndür
-      return NextResponse.json([]);
+    // Vercel Blob kullanmayı dene
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const { blobs } = await list({ prefix: MESSAGES_BLOB_NAME });
+      
+      if (blobs.length > 0) {
+        const response = await fetch(blobs[0].url);
+        const messages = await response.json();
+        return NextResponse.json(messages);
+      }
     }
+    
+    // Blob yoksa veya hata varsa boş array döndür
+    return NextResponse.json([]);
   } catch (error) {
     console.error('Mesajlar alınırken hata:', error);
-    // Hata durumunda boş array döndür
     return NextResponse.json([]);
   }
 }
@@ -44,24 +44,32 @@ export async function POST(request: NextRequest) {
 
     // Mevcut mesajları al
     let messages: Message[] = [];
-    try {
-      const { blobs } = await list({ prefix: MESSAGES_BLOB_NAME });
-      if (blobs.length > 0) {
-        const response = await fetch(blobs[0].url);
-        messages = await response.json();
+    
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        const { blobs } = await list({ prefix: MESSAGES_BLOB_NAME });
+        if (blobs.length > 0) {
+          const response = await fetch(blobs[0].url);
+          messages = await response.json();
+        }
+      } catch (error) {
+        console.log('Mevcut mesajlar bulunamadı, yeni dosya oluşturuluyor');
       }
-    } catch (error) {
-      console.log('Mevcut mesajlar bulunamadı, yeni dosya oluşturuluyor');
+      
+      // Yeni mesajı başa ekle
+      const updatedMessages = [newMessage, ...messages];
+      
+      // Blob'a kaydet
+      try {
+        await put(MESSAGES_BLOB_NAME, JSON.stringify(updatedMessages), {
+          access: 'public',
+          contentType: 'application/json',
+        });
+      } catch (error) {
+        console.error('Blob\'a kaydetme hatası:', error);
+        // Blob hatası olsa bile mesajı döndür
+      }
     }
-    
-    // Yeni mesajı başa ekle
-    const updatedMessages = [newMessage, ...messages];
-    
-    // Blob'a kaydet
-    await put(MESSAGES_BLOB_NAME, JSON.stringify(updatedMessages), {
-      access: 'public',
-      contentType: 'application/json',
-    });
     
     return NextResponse.json(newMessage);
   } catch (error) {
